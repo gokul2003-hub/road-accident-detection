@@ -1,0 +1,5 @@
+{
+  "expected_features": 32,
+  "sklearn_version": "1.7.2",
+  "python_version": "3.10"
+}

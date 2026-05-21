@@ -1,0 +1,287 @@
+:root {
+    --bg: #120f0c;
+    --bg-elevated: #1b1712;
+    --surface: rgba(28, 23, 17, 0.86);
+    --surface-soft: rgba(255, 255, 255, 0.04);
+    --surface-strong: #262018;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 183, 77, 0.22);
+    --text: #f5efe6;
+    --muted: #b8ada0;
+    --accent: #ffb74d;
+    --accent-strong: #ff8c42;
+    --teal: #73d2c6;
+    --success: #8dd58b;
+    --warning: #ffd166;
+    --danger: #ff6b57;
+    --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+    --radius-lg: 28px;
+    --radius-md: 20px;
+    --radius-sm: 14px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: "Sora", sans-serif;
+    background:
+        radial-gradient(circle at top left, rgba(255, 183, 77, 0.14), transparent 30%),
+        radial-gradient(circle at 85% 15%, rgba(115, 210, 198, 0.12), transparent 26%),
+        linear-gradient(180deg, #19140f 0%, #110f0c 48%, #17120d 100%);
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        linear-gradient(90deg, transparent 0, transparent 46%, rgba(255, 183, 77, 0.06) 46%, rgba(255, 183, 77, 0.06) 54%, transparent 54%, transparent 100%),
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.018) 0, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 72px);
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+a {
+    color: inherit;
+}
+
+img,
+video {
+    max-width: 100%;
+}
+
+.page-shell {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 32px 0 56px;
+    position: relative;
+    z-index: 1;
+}
+
+.topbar {
+    width: min(1180px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 24px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+}
+
+.brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.brand-kicker {
+    font-size: 0.74rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+.brand-title {
+    margin: 0;
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    font-weight: 700;
+}
+
+.topbar-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--teal);
+    box-shadow: 0 0 18px rgba(115, 210, 198, 0.8);
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 0.76rem;
+    font-weight: 600;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 36px;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.panel {
+    background: linear-gradient(180deg, rgba(31, 25, 19, 0.9), rgba(21, 18, 14, 0.92));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+}
+
+.section-title {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 2.4rem);
+    line-height: 1.06;
+}
+
+.section-copy {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.mono {
+    font-family: "IBM Plex Mono", monospace;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.84rem;
+    color: var(--muted);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.status-pill::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: currentColor;
+    box-shadow: 0 0 12px currentColor;
+}
+
+.status-processing {
+    background: rgba(115, 210, 198, 0.12);
+    border: 1px solid rgba(115, 210, 198, 0.22);
+    color: var(--teal);
+}
+
+.status-completed {
+    background: rgba(141, 213, 139, 0.12);
+    border: 1px solid rgba(141, 213, 139, 0.24);
+    color: var(--success);
+}
+
+.status-failed {
+    background: rgba(255, 107, 87, 0.12);
+    border: 1px solid rgba(255, 107, 87, 0.24);
+    color: var(--danger);
+}
+
+.status-pending {
+    background: rgba(255, 209, 102, 0.12);
+    border: 1px solid rgba(255, 209, 102, 0.24);
+    color: var(--warning);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    border-radius: 16px;
+    padding: 13px 18px;
+    border: 1px solid transparent;
+    font-weight: 600;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color: #22180d;
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn-secondary:hover {
+    border-color: var(--border-strong);
+}
+
+.reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: rise 0.7s ease forwards;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes rise {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.grid-auto {
+    display: grid;
+    gap: 20px;
+}
+
+@media (max-width: 900px) {
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .page-shell {
+        width: min(100% - 24px, 1180px);
+        padding-bottom: 40px;
+    }
+}

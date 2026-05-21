@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+road_accident.db
+road_accident.db-shm
+road_accident.db-wal
+processed_frames/
+snapshots/
+uploads/
+outputs/
+broker/
+yolov8n.pt
+yolov8s.pt
+.gemini/
+error.log
+error.txt
+success.log
