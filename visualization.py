@@ -176,9 +176,9 @@ def draw_trajectories(frame, future_paths):
 # -------------------------------------
 # XAI RISK DIAGNOSTICS PANEL
 # -------------------------------------
-def draw_xai_panel(frame, scene_features):
+def draw_xai_panel(frame, scene_features, attributions=None):
     """
-    Draws a visual Explainable AI (XAI) risk diagnostics panel
+    Draws a visual Explainable AI (XAI) risk diagnostics/contribution panel
     on the top-right of the frame with mini bar charts.
     """
     if scene_features is None or len(scene_features) < 8:
@@ -194,10 +194,30 @@ def draw_xai_panel(frame, scene_features):
     cv2.rectangle(overlay, (x_offset, y_offset), (x_offset + panel_w, y_offset + panel_h), (15, 15, 25), -1)
     frame[:] = cv2.addWeighted(overlay, 0.5, frame, 0.5, 0)
 
+    # Resolve factors and panel title
+    if attributions:
+        factors = [
+            ("Proximity", float(attributions.get("Proximity", scene_features[0]))),
+            ("Closing Speed", float(attributions.get("Closing Speed", scene_features[3]))),
+            ("Deceleration", float(attributions.get("Deceleration", scene_features[5]))),
+            ("Approach Angle", float(attributions.get("Approach Angle", scene_features[6]))),
+            ("Path Collision", float(attributions.get("Path Collision", scene_features[1])))
+        ]
+        panel_title = "XAI RISK CONTRIBUTIONS"
+    else:
+        factors = [
+            ("Proximity", float(scene_features[0])),
+            ("Closing Speed", float(scene_features[3])),
+            ("Deceleration", float(scene_features[5])),
+            ("Approach Angle", float(scene_features[6])),
+            ("Path Collision", float(scene_features[1]))
+        ]
+        panel_title = "XAI RISK DIAGNOSTICS"
+
     # Title
     cv2.putText(
         frame,
-        "XAI RISK DIAGNOSTICS",
+        panel_title,
         (x_offset + 15, y_offset + 22),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.45,
@@ -205,15 +225,6 @@ def draw_xai_panel(frame, scene_features):
         2,
         cv2.LINE_AA
     )
-
-    # Define risk factors from scene_features (normalized 0 to 1)
-    factors = [
-        ("Proximity", float(scene_features[0])),
-        ("Closing Speed", float(scene_features[3])),
-        ("Deceleration", float(scene_features[5])),
-        ("Approach Angle", float(scene_features[6])),
-        ("Path Collision", float(scene_features[1]))
-    ]
 
     y_bar = y_offset + 38
     for name, val in factors:

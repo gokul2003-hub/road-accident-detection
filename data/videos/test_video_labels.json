@@ -1,0 +1,10 @@
+{
+  "video_filename": "test_video.mp4",
+  "accidents": [
+    {
+      "start_frame": 120,
+      "end_frame": 220,
+      "description": "Vehicle intersection crash / near-miss event"
+    }
+  ]
+}

@@ -168,12 +168,23 @@ def track_vehicles(detections):
     # ---------------------------------
     for tid, did in matches:
         box = det_boxes[did]
-        c = _center(box)
+        
+        # Exponential Moving Average (EMA) Coordinate Smoothing to stabilize bounding box jitter
+        prev_box = tracks[tid]
+        alpha = 0.65  # Smoothing factor (higher=more responsive, lower=smoother)
+        smoothed_box = [
+            int(alpha * box[0] + (1 - alpha) * prev_box[0]),
+            int(alpha * box[1] + (1 - alpha) * prev_box[1]),
+            int(alpha * box[2] + (1 - alpha) * prev_box[2]),
+            int(alpha * box[3] + (1 - alpha) * prev_box[3]),
+        ]
+        
+        c = _center(smoothed_box)
 
         vx = c[0] - centers[tid][0]
         vy = c[1] - centers[tid][1]
 
-        updated_tracks[tid] = box
+        updated_tracks[tid] = smoothed_box
         centers[tid] = c
         velocities[tid] = (vx, vy)
         history[tid].append(c)

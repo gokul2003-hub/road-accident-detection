@@ -46,13 +46,25 @@ def _std(vals):
     return math.sqrt(sum((x - m) ** 2 for x in vals) / len(vals))
 
 
-def _perspective_scale(y):
+def _project_to_ground_plane(pt):
     """
-    Perspective correction:
-    lower y (far objects) → higher scale
-    higher y (near objects) → lower scale
+    Projects pixel coordinate (x, y) onto a flat 2D ground plane in meters
+    using a perspective homography transformation calibrated for surveillance viewpoints.
+    Origin is centered horizontally at x=400, depth is mapped via y-axis.
     """
-    return BASE_PIXELS_PER_METER * (1.0 + (y / 720.0))
+    x, y = pt
+    # Homography coefficients representing high-angle surveillance view
+    h11, h12, h13 = 0.08, 0.0, -32.0
+    h21, h22, h23 = 0.0, -0.08, 60.0
+    h31, h32, h33 = 0.0, -0.0012, 1.0
+
+    w = h31 * x + h32 * y + h33
+    if abs(w) < 1e-5:
+        w = 1e-5
+
+    rx = (h11 * x + h12 * y + h13) / w
+    ry = (h21 * x + h22 * y + h23) / w
+    return (rx, ry)
 
 
 # ================================
@@ -62,7 +74,8 @@ def estimate_speed(vid, center, fps):
     """
     Returns:
         speed_kmph (float)
-        confidence  (0–1)
+        accel      (float)
+        confidence (float)
     """
 
     if vid not in pos_history:
@@ -76,31 +89,28 @@ def estimate_speed(vid, center, fps):
         return 0.0, 0.0, 0.0
 
     # ----------------------------
-    # DISTANCE COMPUTATION
+    # DISTANCE COMPUTATION IN METERS
     # ----------------------------
-    dists = []
+    dists_m = []
     pts = pos_history[vid]
+    
+    # Project raw bounding box coordinates directly onto 2D physical ground plane
+    ground_pts = [_project_to_ground_plane(pt) for pt in pts]
 
-    for i in range(1, len(pts)):
-        d = _dist(pts[i], pts[i - 1])
-        if d > MIN_MOVEMENT_PX:  # filter jitter
-            dists.append(d)
+    for i in range(1, len(ground_pts)):
+        d = _dist(ground_pts[i], ground_pts[i - 1])
+        if d > 0.05:  # Filter sub-decimeter coordinate tracking jitter in meters
+            dists_m.append(d)
 
-    if not dists:
+    if not dists_m:
         return 0.0, 0.0, 0.2
 
-    avg_px_dist = _mean(dists)
-
-    # ----------------------------
-    # PERSPECTIVE SCALING
-    # ----------------------------
-    ppm = _perspective_scale(center[1])
-    meters = avg_px_dist / ppm
+    avg_m_dist = _mean(dists_m)
 
     # ----------------------------
     # SPEED COMPUTATION
     # ----------------------------
-    speed_mps = meters * fps
+    speed_mps = avg_m_dist * fps
     speed_kmph = speed_mps * 3.6
     speed_kmph = min(speed_kmph, MAX_SPEED_KMPH)
 

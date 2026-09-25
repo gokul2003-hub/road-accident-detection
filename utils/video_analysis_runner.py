@@ -23,6 +23,7 @@ from models.tare_ml import load_trained_model
 from models.tracker import reset_tracker_state, track_vehicles
 from models.trajectory import POSITION_HISTORY, TrajectoryPredictor, reset_trajectory_state
 from models.vehicle_detector import detect_vehicles, reset_detector_state
+from alerts.alert_manager import dispatch_emergency_alert
 
 
 @dataclass
@@ -122,6 +123,7 @@ def run_video_analysis(
     on_frame: Optional[OnFrame] = None,
     on_metrics: Optional[OnMetrics] = None,
     on_event: Optional[OnEvent] = None,
+    task_id: int = 0,
 ):
     _reset_runtime_state()
 
@@ -205,6 +207,38 @@ def run_video_analysis(
             peak_risk = max(peak_risk, int(risk))
             pre_accident_risk.append(int(risk))
 
+            # Compute Dynamic XAI Local Perturbation Attributions (SHAP Approximation)
+            attributions = {}
+            if len(centers) >= 2:
+                attr_map = {
+                    "Proximity": [0, 8],
+                    "Path Collision": [1, 9],
+                    "Closing Speed": [3, 11],
+                    "Deceleration": [5, 13],
+                    "Approach Angle": [6, 14]
+                }
+                base_prob = raw_risk / 100.0
+                deltas = {}
+                total_delta = 0.0
+                
+                for name, idxs in attr_map.items():
+                    perturbed_features = scene_features.copy()
+                    for idx in idxs:
+                        perturbed_features[idx] = 0.0
+                        perturbed_features[idx + 16] = 0.0
+                        
+                    perturbed_risk = predict_risk_ml(perturbed_features, risk_model)
+                    perturbed_prob = perturbed_risk / 100.0
+                    delta = max(0.0, base_prob - perturbed_prob)
+                    deltas[name] = delta
+                    total_delta += delta
+                    
+                for name in attr_map.keys():
+                    if total_delta > 1e-4:
+                        attributions[name] = max(0.05, min(1.0, (deltas[name] / total_delta) * (risk / 100.0) * 1.5))
+                    else:
+                        attributions[name] = float(scene_features[attr_map[name][0]])
+
             near_scores = []
             ids = list(centers.keys())
             for i in range(len(ids)):
@@ -267,6 +301,8 @@ def run_video_analysis(
             ) >= settings.risk_event_cooldown_frames:
                 last_risk_event_frame = source_frame_index
                 risk_events += 1
+                # Dispatch real-time emergency telemetry warning to smart city MQTT grid
+                dispatch_emergency_alert("HIGH RISK INTERACTION", task_id, int(risk), "LOW", {"near_miss": int(near_miss)})
                 if on_event is not None:
                     on_event(
                         {
@@ -280,6 +316,10 @@ def run_video_analysis(
 
             if new_accident:
                 accident_events += 1
+                # Dispatch critical crash event alert to emergency SMS and MQTT V2X channels
+                severity_map = {"NORMAL ACCIDENT": "LOW", "MEDIUM ACCIDENT": "MEDIUM", "HIGH ACCIDENT": "SEVERE"}
+                emergency_severity = severity_map.get(severity, "LOW")
+                dispatch_emergency_alert("COLLISION EVENT", task_id, int(risk), emergency_severity, latched_impact_info)
                 if on_event is not None:
                     on_event(
                         {
@@ -292,7 +332,7 @@ def run_video_analysis(
                     )
 
             visualization.draw_dashboard(frame, state, risk, near_miss, severity)
-            visualization.draw_xai_panel(frame, scene_features)
+            visualization.draw_xai_panel(frame, scene_features, attributions=attributions)
             visualization.draw_vehicles(frame, tracks, damage_percentage, state)
             for vid, bbox in tracks.items():
                 draw_vehicle_label(

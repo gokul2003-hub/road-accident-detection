@@ -125,6 +125,7 @@ def process_video_task(task_id, video_path):
             on_frame=on_frame,
             on_metrics=on_metrics,
             on_event=on_event,
+            task_id=task_id,
         )
 
         task.fps = float(summary.get("fps", 30.0))

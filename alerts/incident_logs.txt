@@ -1,0 +1,7 @@
+{"timestamp": "2026-05-29 09:19:40", "event_type": "HIGH RISK INTERACTION", "task_id": 0, "risk_score": 72, "severity": "LOW", "details": {"near_miss": 0}}
+{"timestamp": "2026-05-29 09:20:28", "event_type": "COLLISION EVENT", "task_id": 0, "risk_score": 85, "severity": "SEVERE", "details": {"pair": [11, 14], "iou": 0.185, "distance": 83.22, "deceleration": 0, "impact_energy": 1.19, "impact_strength": 1.0}}
+{"timestamp": "2026-05-29 09:24:45", "event_type": "HIGH RISK INTERACTION", "task_id": 0, "risk_score": 85, "severity": "LOW", "details": {"near_miss": 100}}
+{"timestamp": "2026-05-29 09:24:45", "event_type": "COLLISION EVENT", "task_id": 0, "risk_score": 85, "severity": "SEVERE", "details": {"pair": [18, 19], "iou": 0.159, "distance": 144.09, "deceleration": 4.25, "impact_energy": 6.08, "impact_strength": 1.0}}
+{"timestamp": "2026-05-29 09:25:36", "event_type": "HIGH RISK INTERACTION", "task_id": 0, "risk_score": 70, "severity": "LOW", "details": {"near_miss": 40}}
+{"timestamp": "2026-05-29 09:26:32", "event_type": "HIGH RISK INTERACTION", "task_id": 0, "risk_score": 73, "severity": "LOW", "details": {"near_miss": 21}}
+{"timestamp": "2026-07-28 18:34:49", "event_type": "HIGH RISK INTERACTION", "task_id": 53, "risk_score": 73, "severity": "LOW", "details": {"near_miss": 42}}

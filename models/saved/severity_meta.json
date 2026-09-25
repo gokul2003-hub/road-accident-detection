@@ -1,5 +1,5 @@
 {
-  "sklearn_version": "1.7.2",
-  "python_version": "3.10",
+  "sklearn_version": "1.8.0",
+  "python_version": "3.14",
   "feature_count": 4
 }
